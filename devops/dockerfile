@@ -1,0 +1,19 @@
+FROM python:3.12-alpine
+
+ARG USER_NAME=user
+ARG USER_UID=1000
+ARG USER_GID=1000
+
+RUN addgroup -g $USER_GID $USER_NAME && \
+    adduser -D -u $USER_UID -G $USER_NAME $USER_NAME
+
+COPY ./resources /opt/resources
+RUN pip install --no-cache-dir -r /opt/resources/requirements.txt
+
+COPY ./src /opt/src
+
+RUN chown -R $USER_NAME:$USER_NAME /opt
+
+USER $USER_NAME
+
+CMD ["python", "/opt/src/main.py"]
